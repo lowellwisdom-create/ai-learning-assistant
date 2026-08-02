@@ -46,6 +46,7 @@ app.use((req, res, next) => {
 const documentsRouter = require('./routes/documents')
 const flashcardsRouter = require('./routes/flashcards')
 const quizzesRouter = require('./routes/quizzes')
+const chatRouter = require('./routes/chat')
 
 app.get('/api/hello', (req, res) => {
   res.json({ message: 'Hello from backend!' })
@@ -123,6 +124,7 @@ app.get('/api/auth/me', (req, res) => {
 app.use('/api/documents', documentsRouter)
 app.use('/api/flashcards', flashcardsRouter)
 app.use('/api/quizzes', quizzesRouter)
+app.use('/api/chat', chatRouter)
 
 app.listen(port, () => {
   console.log(`Backend listening at http://localhost:${port}`)
