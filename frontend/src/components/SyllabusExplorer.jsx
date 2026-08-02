@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { syllabusContent } from '../data/syllabusContent'
+import { grade12CSModules, grade12CSContent } from '../data/grade12CSContent'
 import { calculateQuizScore, getCompletionPercent, getQuizResults } from '../data/quizUtils'
 
 const syllabusModules = [
@@ -59,7 +60,29 @@ const syllabusModules = [
   }
 ]
 
+const subjects = [
+  {
+    id: 'general',
+    label: 'General CS Topics',
+    description: 'Foundational computer science topics for self-paced exploration.',
+    modules: syllabusModules,
+    content: syllabusContent
+  },
+  {
+    id: 'grade12',
+    label: 'Grade 12 Computer Science Study Guide',
+    description: 'All 13 chapters of the Northcote Academy Grade 12 Computer Science Study Guide (NSSCAS syllabus).',
+    modules: grade12CSModules,
+    content: grade12CSContent
+  }
+]
+
 const SyllabusExplorer = () => {
+  const [activeSubjectId, setActiveSubjectId] = useState(subjects[0].id)
+  const activeSubject = subjects.find((subject) => subject.id === activeSubjectId) || subjects[0]
+  const syllabusModules = activeSubject.modules
+  const syllabusContentForSubject = activeSubject.content
+
   const [activeModuleId, setActiveModuleId] = useState(syllabusModules[0].id)
   const [selectedAnswers, setSelectedAnswers] = useState({})
   const [submittedAnswers, setSubmittedAnswers] = useState({})
@@ -72,8 +95,16 @@ const SyllabusExplorer = () => {
     }
   }, [])
 
+  const handleSubjectChange = (subjectId) => {
+    const nextSubject = subjects.find((subject) => subject.id === subjectId)
+    setActiveSubjectId(subjectId)
+    setActiveModuleId(nextSubject.modules[0].id)
+    setSelectedAnswers({})
+    setShowExplanations({})
+  }
+
   const activeModule = syllabusModules.find((module) => module.id === activeModuleId) || syllabusModules[0]
-  const content = syllabusContent.find((item) => item.id === activeModule.id) || syllabusContent[0]
+  const content = syllabusContentForSubject.find((item) => item.id === activeModule.id) || syllabusContentForSubject[0]
 
   const handleAnswerChange = (questionIndex, value) => {
     setSelectedAnswers((prev) => ({
@@ -135,7 +166,7 @@ const SyllabusExplorer = () => {
   const score = savedModule?.score ?? calculateQuizScore(submitted, content.quizzes)
   const currentModuleAnswers = content.quizzes.map((_, index) => selectedAnswers[content.id]?.[index] || '')
   const completionPercent = getCompletionPercent(currentModuleAnswers, content.quizzes)
-  const completedModules = Object.keys(submittedAnswers).length
+  const completedModules = syllabusModules.filter((module) => submittedAnswers[module.id]).length
   const overallProgress = Math.round((completedModules / syllabusModules.length) * 100)
 
   return (
@@ -144,11 +175,27 @@ const SyllabusExplorer = () => {
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600">Computer Science Syllabus</p>
           <h3 className="text-2xl font-bold text-slate-900">Explore the core roadmap</h3>
-          <p className="mt-2 text-sm text-slate-600">Click a topic to preview what you will learn next.</p>
+          <p className="mt-2 text-sm text-slate-600">{activeSubject.description}</p>
         </div>
         <div className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
           {completedModules}/{syllabusModules.length} modules practiced
         </div>
+      </div>
+
+      <div className="mb-6 flex flex-wrap gap-2">
+        {subjects.map((subject) => (
+          <button
+            key={subject.id}
+            onClick={() => handleSubjectChange(subject.id)}
+            className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+              subject.id === activeSubjectId
+                ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-slate-50'
+            }`}
+          >
+            {subject.label}
+          </button>
+        ))}
       </div>
 
       <div className="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-4">
@@ -240,9 +287,13 @@ const SyllabusExplorer = () => {
                 {content.materials.map((material) => (
                   <li key={material.title} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm text-slate-700">
                     <div className="font-medium">{material.type}: {material.title}</div>
-                    <a href={material.link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-blue-600 hover:underline">
-                      Open resource
-                    </a>
+                    {material.link ? (
+                      <a href={material.link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-blue-600 hover:underline">
+                        Open resource
+                      </a>
+                    ) : (
+                      <span className="mt-1 inline-block text-xs font-medium text-slate-500">Included in this platform</span>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -113,11 +113,14 @@ const AppContent = () => {
   )
 }
 
+import Chatbot from './components/chat/Chatbot'
+
 const App = () => {
   return (
     <BrowserRouter>
       <AuthProvider>
         <AppContent />
+        <Chatbot />
       </AuthProvider>
     </BrowserRouter>
   )
